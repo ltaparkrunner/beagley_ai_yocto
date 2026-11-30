@@ -91,8 +91,8 @@ local_conf_header:
     IMAGE_FEATURES += "ssh-server-openssh"
     EXTRA_IMAGE_FEATURES += "debug-tweaks"
 
-    # Keep kernel pinned to 6.6 LTS instead of 6.12
-    BBMASK += "meta-ti/meta-ti-bsp/recipes-kernel/linux/linux-ti-staging_6.12.bb"
+    # Keep kernel pinned to 6.12
+    # BBMASK += "meta-ti/meta-ti-bsp/recipes-kernel/linux/linux-ti-staging_6.12.bb"
 
     # ==========================================================================
     # Systemd init manager (handles systemd & networkd automatically in Scarthgap)
@@ -106,9 +106,13 @@ local_conf_header:
     # IMAGE_EFI_BOOT_FILES = "grub-efi-bootaa64.efi;EFI/BOOT/bootaa64.efi"
     WKS_FILE_DEPENDS:append = " grub-efi"
     do_image_wic[depends] += "grub-efi:do_deploy"
+    WKS_FILE = "beagley-ai-edgeai.wks"
+    # IMAGE_BOOT_FILES:append:beagley-ai = " k3-am67a-beagley-ai.dtb"
+    IMAGE_BOOT_FILES:append:beagley-ai = " k3-am67a-beagley-ai.dtb beagley-ai-grub.cfg;EFI/BOOT/grub.cfg"
     DISTRO_FEATURES_BACKFILL_CONSIDERED += "sysvinit"
     VIRTUAL-RUNTIME_init_manager = "systemd"
     VIRTUAL-RUNTIME_initscripts = "systemd-compat-units"
+    # GRUB_DTB = "k3-am67a-beagley-ai.dtb"
 
     # IMAGE_BOOT_FILES:append = " grub-efi-bootaa64.efi;EFI/BOOT/bootaa64.efi"
 
@@ -129,6 +133,7 @@ local_conf_header:
         ti-tidl \
         ti-tidl-osrt \
         ti-edgeai-firmware \
+        ti-rtos-echo-test-fw \
         ti-vision-apps \
         v4l-utils \
         kernel-module-uvcvideo \
@@ -138,5 +143,7 @@ local_conf_header:
     "
     
     # USB Gadget Ethernet on boot
-    KERNEL_MODULE_AUTOLOAD += "g_ether"
+    # KERNEL_MODULE_AUTOLOAD += "g_ether"
+    KERNEL_MODULE_AUTOLOAD += "g_ether rpmsg_char rpmsg_ctrl"
+
 
